@@ -109,6 +109,7 @@ public void sendOrder(Order order) {
 Шаг 1. Отправка сообщения с заголовками (Producer)
 
 Для работы с заголовками используется класс RecordHeader из официального Java-клиента Kafka.
+
 ```java
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.internals.RecordHeader;
@@ -130,11 +131,11 @@ public void sendOrderWithHeaders(Order order, String traceId) {
     kafkaTemplate.send(record);
 }
 ```
-Используйте код с осторожностью.
 
 Шаг 2. Как прочитать эти заголовки на принимающей стороне (Consumer)?
 
 В Spring Kafka получить доступ к заголовкам внутри метода @KafkaListener можно очень элегантно — с помощью аннотации @Header. Spring автоматически переведет байты обратно в удобный тип данных (например, в String).
+
 ```java
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.messaging.handler.annotation.Header;
@@ -164,11 +165,11 @@ public class OrderConsumer {
     }
 }
 ```
-Используйте код с осторожностью.
 
 Альтернатива: Если заголовков очень много
 
 Если вам нужно прочитать вообще все заголовки, которые пришли с сообщением, не перечисляя их через @Header, вы можете принять их одной общей мапой MessageHeaders:
+
 ```java
 @KafkaListener(topics = "orders", groupId = "order-processing-group")
 public void consumeWithAllHeaders(@Payload Order order, org.springframework.messaging.MessageHeaders headers) {
@@ -177,6 +178,6 @@ public void consumeWithAllHeaders(@Payload Order order, org.springframework.mess
     String traceId = new String(traceBytes, StandardCharsets.UTF_8);
 }
 ```
-Используйте код с осторожностью.
+
 Мы настроили сквозную передачу данных с метаинформацией. Хотите узнать, как обрабатывать ошибки в @KafkaListener, если, например, база данных упала во время обработки заказа, и как автоматически отправлять такие проблемные сообщения в DLQ (Dead Letter Queue — очередь плохих сообщений)?
 
