@@ -1,8 +1,8 @@
-uBttxUNjSxq8fSUHYkyLTzxRegTOwMGG
+rMuRokJxdfaH7t3DOqmZ58RiqRvLvLXX
 
 curl -v -X POST "http://istio-ingressgateway.istio-system/tasks/create"
 
-RESPONSE=$(curl -s -X POST "http://keycloak.default/realms/loadtest/protocol/openid-connect/token" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=uBttxUNjSxq8fSUHYkyLTzxRegTOwMGG")
+RESPONSE=$(curl -s -X POST "http://keycloak.default/realms/loadtest/protocol/openid-connect/token" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=rMuRokJxdfaH7t3DOqmZ58RiqRvLvLXX")
 
 echo "$RESPONSE"
 
@@ -23,7 +23,7 @@ kubectl exec -it deploy/tasks-service -c istio-proxy -- \
 
 kubectl exec -it deploy/tasks-service -c istio-proxy -- sh
 
-TOKEN=$(curl -s -X POST http://keycloak.default/realms/loadtest/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=uBttxUNjSxq8fSUHYkyLTzxRegTOwMGG" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+TOKEN=$(curl -s -X POST http://keycloak.default/realms/loadtest/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=rMuRokJxdfaH7t3DOqmZ58RiqRvLvLXX" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
 
 echo "Token length: ${#TOKEN}"
 Token length: 1282
