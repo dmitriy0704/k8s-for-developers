@@ -1,0 +1,56 @@
+RsckN5fIgfIYtFVUW2QKjUH6JQCynfAj
+
+
+// Перейти в кносоль пода
+kubectl exec -it deploy/tasks-service -c istio-proxy -- sh
+
+// Пробный запрос
+curl -v -X POST "http://istio-ingressgateway.istio-system/tasks/create"
+
+// Вариант 1:
+
+RESPONSE=$(curl -s -X POST "http://keycloak.default/realms/loadtest/protocol/openid-connect/token" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=RsckN5fIgfIYtFVUW2QKjUH6JQCynfAj")
+
+echo "$RESPONSE"
+
+TOKEN=$(echo "$RESPONSE" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+
+echo "TOKEN_LEN=${#TOKEN}"
+
+curl -i -X POST "http://istio-ingressgateway.istio-system/tasks/create" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"title": "test task","description":"desc","completed":true}'
+
+
+// Вариант 2
+
+TOKEN=$(curl -s -X POST http://keycloak.default/realms/loadtest/protocol/openid-connect/token -H "Content-Type: application/x-www-form-urlencoded" -d "grant_type=client_credentials" -d "client_id=k6-client" -d "client_secret=RsckN5fIgfIYtFVUW2QKjUH6JQCynfAj" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+
+echo "Token length: ${#TOKEN}"
+Token length: 1282
+
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://istio-ingressgateway.istio-system:80/tasks/create -H "Content-Type: application/json" -H "Authorization: Bearer $TOKEN" -d '{"title":"trace-testdsds","description":"desc","completed":true}'
+
+
+// Прямой запрос:
+
+kubectl exec -it deploy/tasks-service -c istio-proxy -- \
+  curl -s -o /dev/null -w "%{http_code}\n" \
+  -X POST http://istio-ingressgateway.istio-system:80/tasks/create \
+  -H "Content-Type: application/json" \
+  -d '{"title":"no-token", "description":"desc","completed":true}'
+
+// ИСПРАВЛЕНИЯ:
+
+// Получение токена:
+TOKEN=$(kubectl exec -it deploy/tasks-service -c istio-proxy -- sh -c '
+  curl -s -X POST http://keycloak.default/realms/loadtest/protocol/openid-connect/token \
+    -d "grant_type=client_credentials" \
+    -d "client_id=k6-client" \
+    -d "client_secret=RsckN5fIgfIYtFVUW2QKjUH6JQCynfAj"
+' | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p' | tr -d '\r')
+
+// Декодирование:
+echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+' | awk '{l=length($0); while(l%4){$0=$0"=";l++}}1' | base64 -d 2>/dev/null | jq
+
+// Проверка длины
+echo "TOKEN_LEN=${#TOKEN}"
+
